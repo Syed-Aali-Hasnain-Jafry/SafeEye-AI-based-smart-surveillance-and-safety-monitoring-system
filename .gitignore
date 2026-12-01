@@ -261,3 +261,9 @@ test/rwf2000_manifest.csv
 *.mp4
 *.mov
 *.mkv
+
+# SafEye local database
+/data/safeye_tracking.json
+
+# TinyDB temporary files
+/data/*.json.tmp
