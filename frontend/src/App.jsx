@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import AITrackingPanel from './components/AITrackingPanel'
 import './App.css'
+import PersonSearchPanel from "./components/PersonSearchPanel";
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
@@ -193,7 +194,7 @@ function handleVideoChange(event) {
         <AITrackingPanel
   videoFile={videoFile}
   onTrackingComplete={setTrackedIds}
-/>
+/><PersonSearchPanel />
 
       </main>
     </div>

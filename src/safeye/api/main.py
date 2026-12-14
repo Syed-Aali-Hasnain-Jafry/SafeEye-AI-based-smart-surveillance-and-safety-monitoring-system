@@ -5,11 +5,19 @@ from uuid import uuid4
 from fastapi.responses import FileResponse
 import shutil
 import subprocess
-
+import logging
+from src.safeye.api.person_search import router as person_search_router
+from src.safeye.api.surveillance import router as surveillance_router
+from src.safeye.database.surveillance_store import SurveillanceStore
 from fastapi import FastAPI, File, HTTPException, UploadFile
-
+from src.safeye.api.fighting import router as fighting_router
+from src.safeye.api.sql_dashboard import router as sql_dashboard_router
 from src.safeye.database.tracking_store import TrackingStore
 from src.safeye.tracking.person_tracker import PersonTracker
+from src.safeye.api.auth import router as auth_router
+from src.safeye.api.person_directory import router as directory_router
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="SafEye API",
@@ -17,6 +25,12 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.include_router(person_search_router)
+app.include_router(surveillance_router)
+app.include_router(fighting_router)
+app.include_router(sql_dashboard_router)
+app.include_router(auth_router)
+app.include_router(directory_router)
 
 @app.get("/")
 def home():
@@ -85,6 +99,18 @@ async def upload_video(file: UploadFile = File(...)):
 
     finally:
         await file.close()
+
+    surveillance_db = SurveillanceStore()
+
+    try:
+        surveillance_db.create_session(
+        video_id=video_id,
+        camera_id="uploaded_video_01",
+        filename=original_name,
+        location="Uploaded Surveillance Video",
+    )
+    finally:
+        surveillance_db.close()
 
     return {
         "video_id": video_id,
@@ -183,6 +209,7 @@ def process_video(video_id: str):
             confidence=0.25,
         )
 
+    
         while frame_count < MAX_PROCESS_FRAMES:
             success, frame = capture.read()
 
@@ -191,6 +218,19 @@ def process_video(video_id: str):
 
             result = tracker.process_frame(frame)
             last_tracks = result["tracks"]
+
+            # Register tracked people in the surveillance database
+            surveillance_db = SurveillanceStore()
+
+            try:
+                for person in last_tracks:
+                    surveillance_db.link_track(
+                        video_id=video_id,
+                        camera_id="uploaded_video_01",
+                        track_id=person["track_id"],
+                    )
+            finally:
+                surveillance_db.close()
 
             for person in last_tracks:
                 x1, y1, x2, y2 = map(int, person["bbox"])
@@ -233,6 +273,17 @@ def process_video(video_id: str):
                 status_code=400,
                 detail="No readable frames found.",
             )
+        surveillance_db = SurveillanceStore()
+
+        try:
+            surveillance_db.update_session(
+            video_id=video_id,
+            status="processed",
+            frames_processed=frame_count,
+            duration_seconds=frame_count / fps,
+        )
+        finally:
+            surveillance_db.close()
 
         completed = True
 
@@ -307,6 +358,68 @@ def process_video(video_id: str):
             detail="Browser-compatible video was not created.",
         )
 
+    
+    # Automatically index people after video tracking.
+    # OSNet runs using the separate Python 3.11 environment.
+
+    reid_python = (
+        PROJECT_ROOT / ".venv-reid" / "Scripts" / "python.exe"
+    )
+
+    indexing_status = "not_started"
+    indexed_tracks = None
+
+    if not reid_python.is_file():
+        indexing_status = "environment_missing"
+
+    else:
+        command = [
+            str(reid_python),
+            "-m",
+            "src.safeye.reid.index_video",
+            "--video-id",
+            video_id,
+        ]
+
+        try:
+            indexing_result = subprocess.run(
+                command,
+                cwd=str(PROJECT_ROOT),
+                capture_output=True,
+                text=True,
+                timeout=300,
+                check=False,
+            )
+
+            if indexing_result.returncode == 0:
+                indexing_status = "completed"
+                logger.info(
+                    "OSNet indexing completed for %s: %s",
+                    video_id,
+                    indexing_result.stdout,
+                )
+            else:
+                indexing_status = "failed"
+                logger.error(
+                    "OSNet indexing failed for %s: %s",
+                    video_id,
+                    indexing_result.stderr,
+                )
+
+        except subprocess.TimeoutExpired:
+            indexing_status = "timeout"
+            logger.error(
+                "OSNet indexing timed out for %s",
+                video_id,
+            )
+        except OSError as exc:
+            indexing_status = "failed"
+            logger.error(
+                "Could not launch OSNet indexing: %s",
+                exc,
+            )
+
+
     # Step 6: Return the processing result
     return {
         "video_id": video_id,
@@ -316,6 +429,7 @@ def process_video(video_id: str):
         "last_frame_tracks": last_tracks,
         "output_file": browser_output_name,
         "result_url": f"/videos/{video_id}/result",
+        "person_indexing_status": indexing_status,
     }
 
 @app.get("/videos/{video_id}/result")

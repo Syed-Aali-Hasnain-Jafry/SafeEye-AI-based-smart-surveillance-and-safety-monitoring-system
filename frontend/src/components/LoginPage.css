@@ -1,0 +1,264 @@
+
+.safeye-login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  background: #0a1020;
+  color: #f8fafc;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.safeye-login-hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 64px;
+  background:
+    radial-gradient(
+      circle at 75% 35%,
+      rgba(35, 103, 183, 0.33),
+      transparent 42%
+    ),
+    linear-gradient(145deg, #09152b, #101d39 65%, #070e1e);
+}
+
+.safeye-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.safeye-brand-icon {
+  color: #49a7ff;
+  font-size: 40px;
+}
+
+.safeye-eyebrow {
+  color: #65b9ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.safeye-hero-content h1 {
+  margin: 24px 0;
+  font-size: clamp(36px, 4vw, 61px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+}
+
+.safeye-hero-content h1 span {
+  color: #61b3ff;
+}
+
+.safeye-hero-content p {
+  max-width: 550px;
+  color: #a8b9d1;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.safeye-hero-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 35px;
+}
+
+.safeye-hero-features span {
+  border: 1px solid #2c4769;
+  border-radius: 30px;
+  padding: 10px 14px;
+  color: #b8d5ef;
+  font-size: 12px;
+}
+
+.safeye-hero-footer {
+  color: #7891ae;
+  font-size: 12px;
+}
+
+.safeye-login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f9fc;
+  color: #13233e;
+  padding: 40px;
+}
+
+.safeye-login-form-wrapper {
+  width: 100%;
+  max-width: 390px;
+}
+
+.safeye-login-form-wrapper h2 {
+  margin: 16px 0 10px;
+  font-size: 38px;
+  letter-spacing: -1px;
+}
+
+.safeye-form-subtitle {
+  margin-bottom: 38px;
+  color: #718096;
+  font-size: 14px;
+}
+
+.safeye-login-form-wrapper form {
+  display: flex;
+  flex-direction: column;
+}
+
+.safeye-login-form-wrapper label {
+  margin: 0 0 9px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.safeye-login-form-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px 16px;
+  margin-bottom: 24px;
+  border: 1px solid #d6deea;
+  border-radius: 9px;
+  background: white;
+  color: #14233b;
+  font-size: 14px;
+}
+
+.safeye-login-form-wrapper input:focus {
+  outline: 2px solid #5baeff;
+  border-color: #5baeff;
+}
+
+.safeye-login-button {
+  border: none;
+  border-radius: 9px;
+  padding: 16px;
+  background: #1769c6;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.safeye-login-button:hover {
+  background: #1056a5;
+}
+
+.safeye-login-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.safeye-login-error {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+.safeye-access-note {
+  margin-top: 25px;
+  color: #8b97a8;
+  text-align: center;
+  font-size: 12px;
+}
+
+.safeye-mobile-brand {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .safeye-login {
+    grid-template-columns: 1fr;
+  }
+
+  .safeye-login-hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 64px;
+  position: relative;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      110deg,
+      rgba(5, 13, 30, 0.94),
+      rgba(7, 24, 50, 0.78)
+    ),
+    url("/images/safeye-login-bg.jpg")
+      center / cover no-repeat;
+}
+
+  .safeye-login-panel {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 28px;
+  }
+
+  .safeye-mobile-brand {
+    display: block;
+    margin-bottom: 40px;
+    color: #1769c6;
+    font-size: 24px;
+    font-weight: 800;
+  }
+}
+
+.safeye-login-panel {
+  background:
+    radial-gradient(
+      circle at 70% 20%,
+      rgba(36, 116, 215, 0.08),
+      transparent 45%
+    ),
+    #f4f7fc;
+}
+
+.safeye-login-form-wrapper {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(218, 228, 241, 0.9);
+  border-radius: 20px;
+  padding: 42px;
+  box-shadow: 0 24px 70px rgba(20, 45, 90, 0.08);
+}
+
+.safeye-login-button {
+  box-shadow: 0 8px 20px rgba(23, 105, 198, 0.2);
+  transition: 0.2s ease;
+}
+
+.safeye-login-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 25px rgba(23, 105, 198, 0.28);
+}
+
+@media (max-width: 850px) {
+  .safeye-login-form-wrapper {
+    padding: 28px;
+  }
+}
+
+.safeye-login-hero {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(4, 12, 28, 0.88),
+      rgba(5, 18, 40, 0.65)
+    ),
+    url("/images/safeye-login-bg.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
