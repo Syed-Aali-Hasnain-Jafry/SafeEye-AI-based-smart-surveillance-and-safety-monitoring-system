@@ -16,6 +16,11 @@ from src.safeye.database.tracking_store import TrackingStore
 from src.safeye.tracking.person_tracker import PersonTracker
 from src.safeye.api.auth import router as auth_router
 from src.safeye.api.person_directory import router as directory_router
+from src.safeye.database.sync_tracking_sql import sync_video_to_sql
+
+
+from .dip import router as dip_router
+
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +36,8 @@ app.include_router(fighting_router)
 app.include_router(sql_dashboard_router)
 app.include_router(auth_router)
 app.include_router(directory_router)
+
+app.include_router(dip_router)
 
 @app.get("/")
 def home():
@@ -419,11 +426,13 @@ def process_video(video_id: str):
                 exc,
             )
 
-
+    # Synchronize TinyDB tracking records to SQLite
+    sql_sync = sync_video_to_sql(video_id)
     # Step 6: Return the processing result
     return {
         "video_id": video_id,
         "status": "processed",
+        "sql_sync": sql_sync,
         "frames_processed": frame_count,
         "last_frame_person_count": len(last_tracks),
         "last_frame_tracks": last_tracks,
